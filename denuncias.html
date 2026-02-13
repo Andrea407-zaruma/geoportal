@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Denuncias</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       VARIABLES Y COLORES
+       ============================================ */
+    :root {
+      --primary: #1E88E5;
+      --secondary: #00BCD4;
+      --accent: #FF6B6B;
+      --success: #4CAF50;
+      --warning: #FFC107;
+      --danger: #F44336;
+      --info: #2196F3;
+      
+      --dark-bg: #0F1419;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: rgba(0, 0, 0, 0.1);
+      
+      --text-primary: #1a1a1a;
+      --text-secondary: #666;
+      --text-light: #999;
+      
+      --shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+      --shadow-lg: 0 20px 60px rgba(31, 38, 135, 0.25);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+      
+      --radius: 16px;
+      --radius-sm: 8px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Dark mode */
+    body.dark-mode {
+      --card-bg: rgba(20, 30, 48, 0.95);
+      --text-primary: #f5f5f5;
+      --text-secondary: #b0b0b0;
+      --card-border: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ============================================
+       RESET Y BASE
+       ============================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    body.dark-mode {
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%);
+    }
+
+    /* ============================================
+       HEADER
+       ============================================ */
+    .header {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header-title h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 16px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.8);
+      transform: scale(1.05);
+    }
+
+    /* ============================================
+       CONTENEDOR PRINCIPAL
+       ============================================ */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      min-height: calc(100vh - 80px);
+    }
+
+    /* ============================================
+       TABLA DE DENUNCIAS
+       ============================================ */
+    .table-container {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .table-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 8px;
+      padding: 8px 12px;
+      gap: 8px;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      flex: 1;
+      color: var(--text-primary);
+    }
+
+    .search-box i {
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-filter {
+      padding: 8px 16px;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .btn-filter:hover,
+    .btn-filter.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* ============================================
+       TABLA
+       ============================================ */
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 70vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.02);
+      padding: 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--text-secondary);
+    }
+
+    tr:hover {
+      background: rgba(0, 0, 0, 0.02);
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge-leve { background: #FFC107; color: #000; }
+    .badge-moderada { background: #FF9800; color: white; }
+    .badge-severa { background: #F44336; color: white; }
+    .badge-critica { background: #9C27B0; color: white; }
+
+    .badge-pendiente { background: #FFC107; color: #000; }
+    .badge-revision { background: #2196F3; color: white; }
+    .badge-resuelta { background: #4CAF50; color: white; }
+
+    .btn-action {
+      padding: 6px 12px;
+      margin: 0 4px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-delete {
+      background: var(--danger);
+    }
+
+    /* ============================================
+       MODAL
+       ============================================ */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--card-border);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      background: rgba(0, 0, 0, 0.2);
+      transform: rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    /* ============================================
+       FORMULARIO
+       ============================================ */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-primary);
+      background: var(--card-bg);
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ============================================
+       BOTONES
+       ============================================ */
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .form-actions button {
+      flex: 1;
+    }
+
+    /* ============================================
+       STATS
+       ============================================ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .table-header {
+        flex-direction: column;
+      }
+
+      .search-box {
+        min-width: 100%;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th, td {
+        padding: 8px;
+      }
+
+      .btn-action {
+        padding: 4px 8px;
+        font-size: 10px;
+      }
+    }
+
+    /* ============================================
+       LOADING
+       ============================================ */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo"><i class="fas fa-triangle-exclamation"></i></div>
+      <div class="header-title">
+        <h1>Gestión de Denuncias</h1>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon" id="btn-theme" title="Tema"><i class="fas fa-moon"></i></button>
+      <button class="btn-icon" id="btn-refresh" title="Actualizar"><i class="fas fa-sync-alt"></i></button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="container">
+    <!-- ESTADÍSTICAS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total Denuncias</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-pendientes">0</div>
+        <div class="stat-label">Pendientes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-revision">0</div>
+        <div class="stat-label">En Revisión</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-resueltas">0</div>
+        <div class="stat-label">Resueltas</div>
+      </div>
+    </div>
+
+    <!-- TABLA DE DENUNCIAS -->
+    <div class="table-container">
+      <div class="table-header">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="search-input" placeholder="Buscar por tipo de evento, descripción...">
+        </div>
+        <div class="filters">
+          <button class="btn-filter active" data-filter="todos">Todos</button>
+          <button class="btn-filter" data-filter="Pendiente">Pendientes</button>
+          <button class="btn-filter" data-filter="En Revisión">En Revisión</button>
+          <button class="btn-filter" data-filter="Resuelta">Resueltas</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <div id="loading" class="loading" style="display: none;">
+          <div class="spinner"></div>
+          <p>Cargando denuncias...</p>
+        </div>
+
+        <div id="empty-state" class="empty-state" style="display: none;">
+          <i class="fas fa-inbox"></i>
+          <p>No hay denuncias para mostrar</p>
+        </div>
+
+        <table id="denuncias-table" style="display: table;">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tipo de Evento</th>
+              <th>Descripción</th>
+              <th>Severidad</th>
+              <th>Estado</th>
+              <th>Denunciante</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="denuncias-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR -->
+  <div class="modal" id="modal-edit">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Editar Denuncia</h2>
+        <button class="modal-close" onclick="cerrarModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="form-edit">
+          <div class="form-row">
+            <div class="form-group">
+              <label>ID</label>
+              <input type="text" id="edit-id" disabled>
+            </div>
+            <div class="form-group">
+              <label>Tipo de Evento</label>
+              <input type="text" id="edit-tipo" disabled>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Descripción</label>
+            <textarea id="edit-descripcion" disabled></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Severidad</label>
+              <input type="text" id="edit-severidad" disabled>
+            </div>
+            <div class="form-group">
+              <label>Estado</label>
+              <select id="edit-estado">
+                <option value="Pendiente">Pendiente</option>
+                <option value="En Revisión">En Revisión</option>
+                <option value="Resuelta">Resuelta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ubicación (Lat)</label>
+              <input type="number" id="edit-latitude" disabled step="0.0001">
+            </div>
+            <div class="form-group">
+              <label>Ubicación (Lon)</label>
+              <input type="number" id="edit-longitude" disabled step="0.0001">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nombre Denunciante</label>
+              <input type="text" id="edit-nombre">
+            </div>
+            <div class="form-group">
+              <label>Correo</label>
+              <input type="email" id="edit-correo">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="tel" id="edit-telefono">
+          </div>
+
+          <div class="form-group">
+            <label>Fecha Creación</label>
+            <input type="datetime-local" id="edit-fecha" disabled>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">💾 Guardar Cambios</button>
+            <button type="button" class="btn-secondary" onclick="cerrarModal()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ============================================
+    // CONFIGURACIÓN SUPABASE
+    // ============================================
+    const SUPABASE_URL = 'https://ptxlzykwothhhwotjhkc.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB0eGx6eWt3b3RoaGh3b3RqaGtjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYwMTkxNzYsImV4cCI6MjA4MTU5NTE3Nn0.p4mAS_7eZMmNwwuzQ4qJgmxRP8ne-VQCa3OviK55AtM';
+
+    let supabaseClient = null;
+    let denunciasData = [];
+    let denunciaEnEdicion = null;
+
+    // Inicializar Supabase
+    if (window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      console.log('✅ Supabase inicializado');
+    }
+
+    // ============================================
+    // CARGAR DENUNCIAS
+    // ============================================
+    async function cargarDenuncias() {
+      if (!supabaseClient) {
+        console.error('❌ Supabase no inicializado');
+        return;
+      }
+
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('denuncias-table').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'none';
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('denuncias')
+          .select('*')
+          .order('fecha_creacion', { ascending: false });
+
+        if (error) throw new Error(error.message);
+
+        denunciasData = data || [];
+        renderizarTabla(denunciasData);
+        actualizarEstadisticas();
+        console.log(`✅ ${denunciasData.length} denuncias cargadas`);
+      } catch (err) {
+        console.error('❌ Error cargando denuncias:', err);
+        alert('Error cargando denuncias: ' + err.message);
+      } finally {
+        document.getElementById('loading').style.display = 'none';
+      }
+    }
+
+    // ============================================
+    // RENDERIZAR TABLA
+    // ============================================
+    function renderizarTabla(data) {
+      const tbody = document.getElementById('denuncias-tbody');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        document.getElementById('denuncias-table').style.display = 'none';
+        document.getElementById('empty-state').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('denuncias-table').style.display = 'table';
+      document.getElementById('empty-state').style.display = 'none';
+
+      data.forEach(denuncia => {
+        const fila = document.createElement('tr');
+        const fecha = new Date(denuncia.fecha_creacion).toLocaleDateString('es-ES');
+
+        const badgeSeveridad = `badge-${denuncia.severidad.toLowerCase()}`;
+        const badgeEstado = `badge-${denuncia.estado.toLowerCase().replace(' ', '')}`;
+
+        fila.innerHTML = `
+          <td>${denuncia.id}</td>
+          <td><strong>${denuncia.tipo_evento}</strong></td>
+          <td>${denuncia.descripcion.substring(0, 40)}...</td>
+          <td><span class="badge ${badgeSeveridad}">${denuncia.severidad}</span></td>
+          <td><span class="badge ${badgeEstado}">${denuncia.estado}</span></td>
+          <td>${denuncia.nombre_denunciante || '-'}</td>
+          <td>${fecha}</td>
+          <td>
+            <button class="btn-action" onclick="abrirEditar(${denuncia.id})">✏️ Editar</button>
+            <button class="btn-action btn-delete" onclick="eliminarDenuncia(${denuncia.id})">🗑️ Eliminar</button>
+          </td>
+        `;
+
+        tbody.appendChild(fila);
+      });
+    }
+
+    // ============================================
+    // BUSCAR Y FILTRAR
+    // ============================================
+    document.getElementById('search-input').addEventListener('input', filtrarDenuncias);
+
+    document.querySelectorAll('.btn-filter').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        filtrarDenuncias();
+      });
+    });
+
+    function filtrarDenuncias() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      const filterEstado = document.querySelector('.btn-filter.active').dataset.filter;
+
+      let filtered = denunciasData;
+
+      if (searchTerm) {
+        filtered = filtered.filter(d =>
+          d.tipo_evento.toLowerCase().includes(searchTerm) ||
+          d.descripcion.toLowerCase().includes(searchTerm) ||
+          (d.nombre_denunciante && d.nombre_denunciante.toLowerCase().includes(searchTerm))
+        );
+      }
+
+      if (filterEstado !== 'todos') {
+        filtered = filtered.filter(d => d.estado === filterEstado);
+      }
+
+      renderizarTabla(filtered);
+    }
+
+    // ============================================
+    // EDITAR DENUNCIA
+    // ============================================
+    function abrirEditar(id) {
+      denunciaEnEdicion = denunciasData.find(d => d.id === id);
+      if (!denunciaEnEdicion) return;
+
+      document.getElementById('edit-id').value = denunciaEnEdicion.id;
+      document.getElementById('edit-tipo').value = denunciaEnEdicion.tipo_evento;
+      document.getElementById('edit-descripcion').value = denunciaEnEdicion.descripcion;
+      document.getElementById('edit-severidad').value = denunciaEnEdicion.severidad;
+      document.getElementById('edit-estado').value = denunciaEnEdicion.estado;
+      document.getElementById('edit-latitude').value = denunciaEnEdicion.latitude;
+      document.getElementById('edit-longitude').value = denunciaEnEdicion.longitude;
+      document.getElementById('edit-nombre').value = denunciaEnEdicion.nombre_denunciante || '';
+      document.getElementById('edit-correo').value = denunciaEnEdicion.correo_denunciante || '';
+      document.getElementById('edit-telefono').value = denunciaEnEdicion.telefono_denunciante || '';
+      
+      const fecha = new Date(denunciaEnEdicion.fecha_creacion).toISOString().slice(0, 16);
+      document.getElementById('edit-fecha').value = fecha;
+
+      document.getElementById('modal-edit').classList.add('active');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modal-edit').classList.remove('active');
+      denunciaEnEdicion = null;
+    }
+
+    document.getElementById('form-edit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!denunciaEnEdicion) return;
+
+      const updates = {
+        estado: document.getElementById('edit-estado').value,
+        nombre_denunciante: document.getElementById('edit-nombre').value || null,
+        correo_denunciante: document.getElementById('edit-correo').value || null,
+        telefono_denunciante: document.getElementById('edit-telefono').value || null,
+        fecha_actualizacion: new Date().toISOString()
+      };
+
+      try {
+        const { error } = await supabaseClient
+          .from('denuncias')
+          .update(updates)
+          .eq('id', denunciaEnEdicion.id);
+
+        if (error) throw new Error(error.message);
+
+        console.log('✅ Denuncia actualizada');
+        cerrarModal();
+        await cargarDenuncias();
+        alert('✅ Denuncia actualizada exitosamente');
+      } catch (err) {
+        console.error('❌ Error actualizando:', err);
+        alert('❌ Error: ' + err.message);
+      }
+    });
+
+    // ============================================
+    // ELIMINAR DENUNCIA
+    // ============================================
+    async function eliminarDenuncia(id) {
+      if (!confirm('¿Estás seguro de que quieres eliminar esta denuncia?')) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from('denuncias')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw new Error(error.message);
+
+        console.log('✅ Denuncia eliminada');
+        await cargarDenuncias();
+        alert('✅ Denuncia eliminada');
+      } catch (err) {
+        console.error('❌ Error eliminando:', err);
+        alert('❌ Error: ' + err.message);
+      }
+    }
+
+    // ============================================
+    // ESTADÍSTICAS
+    // ============================================
+    function actualizarEstadisticas() {
+      const total = denunciasData.length;
+      const pendientes = denunciasData.filter(d => d.estado === 'Pendiente').length;
+      const revision = denunciasData.filter(d => d.estado === 'En Revisión').length;
+      const resueltas = denunciasData.filter(d => d.estado === 'Resuelta').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pendientes').textContent = pendientes;
+      document.getElementById('stat-revision').textContent = revision;
+      document.getElementById('stat-resueltas').textContent = resueltas;
+    }
+
+    // ============================================
+    // EVENTOS
+    // ============================================
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', cargarDenuncias);
+
+    // Cerrar modal al hacer clic fuera
+    document.getElementById('modal-edit').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal-edit')) {
+        cerrarModal();
+      }
+    });
+
+    // ============================================
+    // INICIALIZAR
+    // ============================================
+    document.addEventListener('DOMContentLoaded', cargarDenuncias);
+  </script>
+</body>
+</html>
